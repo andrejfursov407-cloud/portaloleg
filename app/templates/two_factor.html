@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block breadcrumb %}Двухфакторная защита{% endblock %}
+{% block content %}<section class="card twofa"><h2>Двухфакторная защита</h2>
+{% if codes %}<p>Защита включена. Сохраните резервные коды: каждый сработает один раз, если телефона нет под рукой. Больше они не появятся.</p><pre>{{ codes|join('\n') }}</pre><a class="btn btn-primary" href="{{ url_for('dashboard') }}">Я сохранил коды</a>
+{% elif row.enabled and verified %}<p>Защита вашей учётной записи включена.</p>
+{% else %}{% if qr %}<p>Отсканируйте QR-код приложением-аутентификатором (Google Authenticator, Яндекс Ключ и т. п.) или введите ключ вручную:</p>{{ qr|safe }}<p><code>{{ row.secret }}</code></p>{% endif %}
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label>Код из приложения{% if row.enabled %} или резервный код{% endif %}<input name="code" required autocomplete="one-time-code" autofocus></label><button class="btn btn-primary">Подтвердить</button></form>{% endif %}
+</section>{% endblock %}

@@ -75,10 +75,13 @@ def create_app(test_config=None):
     def load_user(user_id):
         return db.session.get(User, int(user_id))
 
+    from .security import register
+    register(app)
+
     @app.before_request
     def require_password_change():
         if current_user.is_authenticated and current_user.must_change_password:
-            allowed = {"change_password", "logout", "static", "health"}
+            allowed = {"change_password", "logout", "static", "health", "two_factor"}
             if request.endpoint not in allowed:
                 return redirect(url_for("change_password"))
 

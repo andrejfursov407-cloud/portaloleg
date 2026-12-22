@@ -35,6 +35,8 @@
       <a class="nav-link {{ 'active' if request.endpoint == 'plans' else '' }}" href="{{ url_for('plans') }}"><span>⌖</span> Планы участков</a>
       {% if current_user.is_leader %}<a class="nav-link {{ 'active' if request.endpoint == 'employees' else '' }}" href="{{ url_for('employees') }}"><span>♙</span> Сотрудники участка</a>{% endif %}
       {% if current_user.role == 'admin' %}<a class="nav-link {{ 'active' if request.endpoint in ['users'] else '' }}" href="{{ url_for('users') }}"><span>♙</span> Пользователи</a>{% endif %}
+      <a class="nav-link {{ 'active' if request.endpoint == 'two_factor' }}" href="{{ url_for('two_factor') }}"><span>⚿</span> Защита входа</a>
+      {% if current_user.role == 'admin' %}<a class="nav-link {{ 'active' if request.endpoint == 'admin_panel' }}" href="{{ url_for('admin_panel') }}"><span>⚙</span> Админ-панель</a>{% endif %}
     </nav>
     <div class="sidebar-bottom">
       <div class="sidebar-note"><span class="live-dot"></span><span>Закрытая система предприятия</span></div>
@@ -60,6 +62,7 @@
       {% with messages = get_flashed_messages(with_categories=true) %}
         {% if messages %}<div class="flash-stack">{% for category, message in messages %}<div class="flash {{ category }}">{{ message }}<button type="button" class="flash-close" onclick="this.parentElement.remove()">×</button></div>{% endfor %}</div>{% endif %}
       {% endwith %}
+      {% if announcement %}<div class="flash info announcement">{{ announcement }}</div>{% endif %}
       {% block content %}{% endblock %}
     </div>
     <footer class="footer"><span>ЭнергоСлужба СТАН2000</span><span>Внутренняя информационная система</span></footer>

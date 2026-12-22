@@ -28,3 +28,11 @@ body.theme-uom .section-card{border-top:3px solid #287bb5}body.theme-cooling .se
 
 .list-search{display:block;width:100%;max-width:360px;margin:0 0 12px}
 .stats-grid{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.twofa{max-width:460px}.twofa svg{max-width:100%;height:auto}.twofa input,.admin-form input[type=number],.admin-form textarea{display:block;width:100%;padding:11px;margin:6px 0 14px;font-size:16px}
+.admin-form .check{display:block;margin-bottom:14px}.announcement{white-space:pre-line}
+@media(max-width:900px){
+.sidebar{position:fixed;top:0;bottom:0;left:0;height:100vh;height:100dvh;overflow-y:auto;overscroll-behavior:contain;width:min(280px,85vw);padding-top:calc(20px + env(safe-area-inset-top));padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+.sidebar>*{flex-shrink:0}.main-area{width:100%;min-width:0}
+.topbar{height:calc(62px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top)}
+.menu-toggle{min-width:44px;min-height:44px}body:has(.sidebar.open){overflow:hidden}
+.sidebar.open{box-shadow:0 0 0 100vmax #0008}.table-wrap{overflow-x:auto}input,select,textarea{font-size:16px!important}}

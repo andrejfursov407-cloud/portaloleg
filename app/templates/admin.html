@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block breadcrumb %}Админ-панель{% endblock %}
+{% block content %}<section class="card"><h2>Настройки</h2><form method="post" class="admin-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label class="check"><input type="checkbox" name="require_2fa" {{ 'checked' if require }}> 2FA обязательна для всех</label>
+<label>Неверных попыток до блокировки (для кодов 2FA)<input type="number" name="max_attempts" min="3" max="10" value="{{ get('max_attempts','5') }}"></label>
+<label>Блокировка, минут (для кодов 2FA)<input type="number" name="lock_minutes" min="1" max="1440" value="{{ get('lock_minutes','15') }}"></label>
+<label>Объявление для всех сотрудников<textarea name="announcement" maxlength="500">{{ get('announcement') }}</textarea></label>
+<button class="btn btn-primary">Сохранить</button></form></section>
+<section class="card"><h2>2FA пользователей</h2><div class="table-wrap"><table><thead><tr><th>Сотрудник</th><th>2FA</th><th></th></tr></thead><tbody>
+{% for u in users %}<tr><td>{{ u.full_name }} ({{ u.username }})</td><td>{{ 'включена' if u.id in protected else 'не настроена' }}</td><td>{% if u.id in protected %}<form method="post" onsubmit="return confirm('Сбросить 2FA?')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn" name="reset" value="{{ u.id }}">Сбросить</button></form>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div><p><a href="{{ url_for('users') }}">Управление пользователями</a></p></section>{% endblock %}
