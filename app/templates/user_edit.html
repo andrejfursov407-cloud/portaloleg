@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Редактировать сотрудника · {{ app_name }}{% endblock %}
+{% block breadcrumb %}<a href="{{ url_for('users') }}">Пользователи</a> / Редактирование{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow">УПРАВЛЕНИЕ ДОСТУПОМ</span><h1>Редактирование сотрудника</h1><p>{{ user.full_name }} · {{ user.username }}</p></div><a class="btn btn-light" href="{{ url_for('users') }}">← К списку</a></div>
+<section class="card form-card"><form method="post" class="form-grid">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label>Логин<input name="username" value="{{ user.username }}" required></label>
+<label>ФИО сотрудника<input name="full_name" value="{{ user.full_name }}" required></label>
+{% if user.role == 'admin' %}<label>Роль<input value="Администратор" disabled><small>Системную роль администратора изменяют отдельно через защищённое администрирование.</small></label>{% else %}
+<label>Роль<select name="role"><option value="worker" {{ 'selected' if user.role == 'worker' else '' }}>Ремонтный персонал</option><option value="foreman" {{ 'selected' if user.role == 'foreman' else '' }}>Мастер участка</option><option value="planner" {{ 'selected' if user.role == 'planner' else '' }}>Планировщик</option><option value="section_head" {{ 'selected' if user.role == 'section_head' else '' }}>Начальник участка</option></select></label>
+<fieldset class="span-2 section-checkboxes"><legend>Назначенные участки</legend><div class="check-row">{% for s in sections %}<label class="check-label"><input type="checkbox" name="section_ids" value="{{ s.id }}" {{ 'checked' if s.id in user.section_ids else '' }}> {{ s.name }}</label>{% endfor %}</div><small>Руководитель сможет управлять только назначенными ему участками.</small></fieldset>
+{% endif %}
+<div class="span-2 form-actions"><button class="btn btn-primary" type="submit">Сохранить изменения</button></div>
+</form></section>
+{% endblock %}

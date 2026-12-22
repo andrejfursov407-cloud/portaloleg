@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}Редактировать {{ item.code }} · {{ app_name }}{% endblock %}
+{% block breadcrumb %}<a href="{{ url_for('equipment') }}">Оборудование</a> / Редактирование{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow">РЕЕСТР ОБОРУДОВАНИЯ</span><h1>Редактирование карточки</h1><p>{{ item.code }} — {{ item.title }}</p></div><a class="btn btn-light" href="{{ url_for('equipment_detail', item_id=item.id) }}">← Назад</a></div>
+<section class="card form-card">
+<form method="post" enctype="multipart/form-data" class="form-grid">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label>Участок<select name="section_id" required>{% for s in sections %}<option value="{{ s.id }}" {{ 'selected' if item.section_id == s.id else '' }}>{{ s.name }}</option>{% endfor %}</select></label>
+<label>Статус<select name="status">{% for status in ['В работе','На ремонте','Остановлено','В резерве'] %}<option {{ 'selected' if item.status == status else '' }}>{{ status }}</option>{% endfor %}</select></label>
+<label>Название оборудования<input name="title" value="{{ item.title }}" required></label>
+<label>Инвентарный код / номер<input name="code" value="{{ item.code }}" required></label>
+<label>Категория<input name="category" value="{{ item.category }}"></label>
+<label class="span-2">Местоположение<input name="location_text" value="{{ item.location_text }}" required></label>
+<label class="span-2">Описание<textarea name="details" rows="2">{{ item.details or '' }}</textarea></label>
+<label class="span-2">Технические характеристики<textarea name="technical_data" rows="2">{{ item.technical_data or '' }}</textarea></label>
+<label class="span-2">Запорная арматура и точки отключения<textarea name="valve_info" rows="3">{{ item.valve_info or '' }}</textarea></label>
+<label class="span-2">Материалы и инструменты для ремонта<textarea name="repair_materials" rows="3">{{ item.repair_materials or '' }}</textarea></label>
+<div class="subsection-label span-2">Координаты для трёх видов привязки</div>
+<label>Широта<input name="latitude" type="number" step="any" value="{{ item.latitude if item.latitude is not none else '' }}"></label>
+<label>Долгота<input name="longitude" type="number" step="any" value="{{ item.longitude if item.longitude is not none else '' }}"></label>
+<label>X на плане объекта, %<input name="plan_x" type="number" min="0" max="100" step="0.1" value="{{ item.plan_x if item.plan_x is not none else '' }}"></label>
+<label>Y на плане объекта, %<input name="plan_y" type="number" min="0" max="100" step="0.1" value="{{ item.plan_y if item.plan_y is not none else '' }}"></label>
+<label>X на технологической схеме, %<input name="schematic_x" type="number" min="0" max="100" step="0.1" value="{{ item.schematic_x if item.schematic_x is not none else '' }}"></label>
+<label>Y на технологической схеме, %<input name="schematic_y" type="number" min="0" max="100" step="0.1" value="{{ item.schematic_y if item.schematic_y is not none else '' }}"></label>
+<label>Заменить фотографию<input type="file" name="photo" accept="image/png,image/jpeg,image/webp"><small>{% if item.photo_filename %}Фотография уже прикреплена. Оставьте поле пустым, чтобы сохранить её.{% else %}Фотография пока не прикреплена.{% endif %}</small></label>
+<label>Заменить паспорт / инструкцию<input type="file" name="manual" accept=".pdf,.doc,.docx,.xls,.xlsx,.txt"><small>{% if item.manual_filename %}Файл уже прикреплён. Оставьте поле пустым, чтобы сохранить его.{% else %}Файл пока не прикреплён.{% endif %}</small></label>
+<div class="span-2 form-actions"><button class="btn btn-primary" type="submit">Сохранить изменения</button></div>
+</form>
+</section>
+{% endblock %}

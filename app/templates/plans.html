@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}Планы и схемы участков · {{ app_name }}{% endblock %}
+{% block breadcrumb %}Планы и схемы участков{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><span class="eyebrow">СХЕМЫ И РАСПОЛОЖЕНИЕ</span><h1>Планы и схемы участков</h1><p>Для каждого участка можно загрузить план размещения и отдельную технологическую схему. На изображениях отображаются интерактивные точки оборудования.</p></div>
+</div>
+<div class="card">
+  <div class="section-switcher">
+    {% for s in sections %}<a class="section-switch {{ 'selected' if selected_section == s.id else '' }}" href="{{ url_for('plans', section=s.id, type=selected_type) }}">{{ s.name }}</a>{% endfor %}
+  </div>
+  <div class="plan-kind-switcher">
+    <a class="plan-kind {{ 'selected' if selected_type == 'plan' else '' }}" href="{{ url_for('plans', section=selected_section, type='plan') }}">▦ План объекта</a>
+    <a class="plan-kind {{ 'selected' if selected_type == 'schematic' else '' }}" href="{{ url_for('plans', section=selected_section, type='schematic') }}">⌁ Технологическая схема</a>
+  </div>
+  {% if plan %}
+    <div class="plan-heading"><div><span class="eyebrow">{{ 'ПЛАН РАЗМЕЩЕНИЯ' if selected_type == 'plan' else 'ТЕХНОЛОГИЧЕСКАЯ СХЕМА' }}</span><h2>{{ plan.title }}</h2></div><span class="muted">Обновлено {{ plan.updated_at.strftime('%d.%m.%Y %H:%M') }}</span></div>
+    <div class="plan-image-wrap" id="planImageWrap">
+      <img src="{{ url_for('private_upload', filename=plan.stored_filename) }}" alt="{{ plan.title }}" id="sitePlanImage">
+      {% if selected_type == 'plan' %}
+        {% for item in equipment if item.plan_x is not none and item.plan_y is not none %}
+          <a class="plan-marker" style="left:{{ item.plan_x }}%;top:{{ item.plan_y }}%" href="{{ url_for('equipment_detail', item_id=item.id) }}" title="{{ item.code }} — {{ item.title }}">{{ loop.index }}</a>
+        {% endfor %}
+      {% else %}
+        {% for item in equipment if item.schematic_x is not none and item.schematic_y is not none %}
+          <a class="plan-marker schematic-marker" style="left:{{ item.schematic_x }}%;top:{{ item.schematic_y }}%" href="{{ url_for('equipment_detail', item_id=item.id) }}" title="{{ item.code }} — {{ item.title }}">{{ loop.index }}</a>
+        {% endfor %}
+      {% endif %}
+    </div>
+    <div class="plan-legend">
+      {% if selected_type == 'plan' %}
+        {% for item in equipment if item.plan_x is not none and item.plan_y is not none %}<a href="{{ url_for('equipment_detail', item_id=item.id) }}"><b>{{ loop.index }}</b> {{ item.code }} — {{ item.title }}</a>{% else %}<span class="muted">На плане пока нет привязанных объектов. Для привязки задайте X и Y в процентах в карточке оборудования.</span>{% endfor %}
+      {% else %}
+        {% for item in equipment if item.schematic_x is not none and item.schematic_y is not none %}<a href="{{ url_for('equipment_detail', item_id=item.id) }}"><b>{{ loop.index }}</b> {{ item.code }} — {{ item.title }}</a>{% else %}<span class="muted">На схеме пока нет привязанных объектов. Для привязки задайте координаты X/Y технологической схемы в карточке оборудования.</span>{% endfor %}
+      {% endif %}
+    </div>
+  {% else %}
+    <div class="empty-state">Для этого участка пока не загружен файл: {{ 'план объекта' if selected_type == 'plan' else 'технологическая схема' }}.</div>
+  {% endif %}
+</div>
+{% if current_user.is_leader %}
+<section class="card form-card">
+  <div class="card-heading"><div><span class="eyebrow">УПРАВЛЕНИЕ СХЕМАМИ</span><h2>{% if plan %}Заменить изображение{% else %}Загрузить изображение{% endif %}</h2></div></div>
+  <form method="post" enctype="multipart/form-data" class="form-grid">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Участок<select name="section_id" required>{% for s in sections %}<option value="{{ s.id }}" {{ 'selected' if selected_section == s.id else '' }}>{{ s.name }}</option>{% endfor %}</select></label>
+    <label>Тип схемы<select name="plan_type"><option value="plan" {{ 'selected' if selected_type == 'plan' else '' }}>План объекта</option><option value="schematic" {{ 'selected' if selected_type == 'schematic' else '' }}>Технологическая схема</option></select></label>
+    <label>Название<input name="title" value="{{ plan.title if plan else ('План объекта' if selected_type == 'plan' else 'Технологическая схема') }}"></label>
+    <label>Изображение<input type="file" name="plan" accept="image/png,image/jpeg,image/webp" required><small>PNG, JPG или WebP. PDF и исходные CAD-файлы можно хранить в «Документах».</small></label>
+    <div class="span-2 form-actions"><button class="btn btn-primary" type="submit">Сохранить схему</button></div>
+  </form>
+</section>
+{% endif %}
+<section class="card">
+  <div class="card-heading"><div><span class="eyebrow">СПИСОК ОБЪЕКТОВ</span><h2>Оборудование этого участка</h2></div></div>
+  {% if equipment %}<div class="table-wrap"><table><thead><tr><th>Код</th><th>Название</th><th>Местоположение</th><th>План объекта</th><th>Тех. схема</th></tr></thead><tbody>
+  {% for item in equipment %}<tr><td>{{ item.code }}</td><td><a class="text-link" href="{{ url_for('equipment_detail', item_id=item.id) }}">{{ item.title }}</a></td><td>{{ item.location_text }}</td><td>{% if item.plan_x is not none and item.plan_y is not none %}<span class="soft-tag">X {{ item.plan_x }}% · Y {{ item.plan_y }}%</span>{% else %}<span class="muted">—</span>{% endif %}</td><td>{% if item.schematic_x is not none and item.schematic_y is not none %}<span class="soft-tag">X {{ item.schematic_x }}% · Y {{ item.schematic_y }}%</span>{% else %}<span class="muted">—</span>{% endif %}</td></tr>{% endfor %}
+  </tbody></table></div>{% else %}<div class="empty-state">Объекты не добавлены.</div>{% endif %}
+</section>
+{% endblock %}

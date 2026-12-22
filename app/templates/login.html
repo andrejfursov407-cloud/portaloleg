@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}Вход · {{ app_name }}{% endblock %}
+{% block public_content %}
+<div class="login-page">
+  <div class="login-decoration"><div class="login-grid"></div><div class="login-brand"><span class="brand-mark large">ЭС</span><div><strong>ЭнергоСлужба</strong><small>СТАН2000</small></div></div><div class="login-slogan"><span class="eyebrow">ВНУТРЕННЯЯ ПЛАТФОРМА</span><h1>Работа службы.<br><em>В одном пространстве.</em></h1><p>Документация, оборудование и технические схемы.</p><div class="login-decor-line"></div><small>ДОСТУП ТОЛЬКО ДЛЯ СОТРУДНИКОВ</small></div><div class="login-orbit orbit-one"></div><div class="login-orbit orbit-two"></div></div>
+  <div class="login-panel"><div class="login-form-wrap"><div class="mobile-login-brand"><span class="brand-mark">ЭС</span><div><strong>ЭнергоСлужба</strong><small>СТАН2000</small></div></div><span class="eyebrow">ЗАКРЫТЫЙ ПОРТАЛ</span><h2>Вход в систему</h2><p class="muted">Введите логин и пароль, выданные администратором.</p>
+    <form method="post" class="form-stack login-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label>Логин<input name="username" type="text" placeholder="Например, Иван" autocomplete="username" required autofocus></label><label>Пароль<input name="password" type="password" placeholder="Табельный номер или новый пароль" autocomplete="current-password" required></label><button class="btn btn-primary btn-block" type="submit">Войти в систему <span>→</span></button></form>
+    <div class="login-foot"><span class="lock-icon">▣</span> Регистрация закрыта. Учётные записи создаёт администратор.</div></div><div class="login-version">ЭНЕРГОСЛУЖБА СТАН2000 · ВНУТРЕННЕЕ ИСПОЛЬЗОВАНИЕ</div></div>
+</div>
+{% endblock %}

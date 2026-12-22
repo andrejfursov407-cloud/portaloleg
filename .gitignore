@@ -1,4 +1,11 @@
-node_modules
-data/
-dist/
 .env
+*.py[cod]
+__pycache__/
+.pytest_cache/
+.venv/
+venv/
+instance/
+backups/
+*.sqlite3
+.DS_Store
+*.log
