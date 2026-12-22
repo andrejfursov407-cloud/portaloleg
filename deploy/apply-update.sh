@@ -54,14 +54,15 @@ fi
 if [[ -f "$APP_DIR/deploy/backup.sh" ]]; then bash "$APP_DIR/deploy/backup.sh"; fi
 # Preserve rollback copy of code (never include .env, instance uploads or backups).
 mkdir -p "$APP_DIR/backups/rollback-$STAMP"
-rsync -a --delete --exclude='/.env' --exclude='/instance/' --exclude='/backups/' --exclude='/.git/' \
+rsync -a --delete --exclude='/.env' --exclude='/updates/' --exclude='/instance/' --exclude='/backups/' --exclude='/.git/' \
   "$APP_DIR/" "$APP_DIR/backups/rollback-$STAMP/"
-tar -czf "$APP_DIR/backups/code-$OLD_VERSION-$STAMP.tar.gz" --exclude='./.env' --exclude='./instance' --exclude='./backups' --exclude='./.git' -C "$APP_DIR" .
+tar -czf "$APP_DIR/backups/code-$OLD_VERSION-$STAMP.tar.gz" --exclude='./.env' --exclude='./updates' --exclude='./instance' --exclude='./backups' --exclude='./.git' -C "$APP_DIR" .
 # Copy release contents while retaining server secrets and persistent data.
 rsync -a --delete \
-  --exclude='/.env' --exclude='/instance/' --exclude='/backups/' --exclude='/.git/' \
+  --exclude='/.env' --exclude='/updates/' --exclude='/instance/' --exclude='/backups/' --exclude='/.git/' \
   "$ROOT/" "$APP_DIR/"
 cd "$APP_DIR"
+APP_DIR="$APP_DIR" bash deploy/setup-web-update.sh
 docker compose up -d --build
 HEALTHY=0
 for i in $(seq 1 45); do
@@ -73,7 +74,7 @@ for i in $(seq 1 45); do
 done
 if [[ "$HEALTHY" -ne 1 ]]; then
   echo "Проверка здоровья не пройдена. Возвращаю предыдущую версию кода." >&2
-  rsync -a --delete --exclude='/.env' --exclude='/instance/' --exclude='/backups/' --exclude='/.git/' \
+  rsync -a --delete --exclude='/.env' --exclude='/updates/' --exclude='/instance/' --exclude='/backups/' --exclude='/.git/' \
     "$APP_DIR/backups/rollback-$STAMP/" "$APP_DIR/" 2>/dev/null || true
   docker compose up -d --build || true
   exit 1

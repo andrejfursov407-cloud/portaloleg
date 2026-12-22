@@ -9,3 +9,4 @@ backups/
 *.sqlite3
 .DS_Store
 *.log
+updates/

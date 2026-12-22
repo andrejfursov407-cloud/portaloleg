@@ -104,3 +104,5 @@ else
   echo "Адрес: http://IP_СЕРВЕРА (временный режим без HTTPS)"
 fi
 echo "=============================================="
+APP_DIR="$APP_DIR" bash "$APP_DIR/deploy/setup-web-update.sh"
+cd "$APP_DIR" && docker compose up -d

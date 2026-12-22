@@ -1,5 +1,6 @@
 """Двухфакторная аутентификация (TOTP, RFC 6238) и админ-панель."""
-import base64, hashlib, hmac, secrets, struct, time
+import base64, hashlib, hmac, io, json, secrets, struct, time, zipfile
+from pathlib import Path
 from datetime import datetime, timedelta, timezone
 from urllib.parse import quote
 
@@ -144,6 +145,50 @@ def register(app):
         protected = {r.user_id for r in TwoFactor.query.filter_by(enabled=True)}
         return render_template("admin.html", users=db.session.scalars(select(User).order_by(User.full_name)).all(),
                                protected=protected, require=require_2fa(), get=get_setting)
+
+    @app.route("/admin/update", methods=["GET", "POST"])
+    @login_required
+    def admin_update():
+        if current_user.role != "admin":
+            abort(403)
+        root = Path(app.root_path).parent
+        folder = Path(app.config.get("UPDATE_DIR", root / "updates"))
+        row = db.session.get(TwoFactor, current_user.id)
+        protected = bool(row and row.enabled)
+        ready = (folder / "agent").exists()
+        if request.method == "POST":
+            upload = request.files.get("package")
+            if not (protected and ready):
+                abort(403)
+            if not check_code(row, request.form.get("code", "")):
+                row.failures += 1
+                if row.failures >= 5:
+                    row.failures = 0
+                    logout_user()
+                db.session.commit()
+                flash("Неверный код 2FA.", "danger")
+                return redirect(url_for("admin_update"))
+            row.failures = 0
+            db.session.commit()
+            data = upload.read() if upload else b""
+            if data.startswith(b"#!"):  # файл .sh: берём только вложенный архив, скрипт не выполняется
+                data = data.partition(b"\n__ARCHIVE__\n")[2]
+            try:
+                with zipfile.ZipFile(io.BytesIO(data)) as package:
+                    meta = json.loads(package.read("update.json"))
+                    if meta.get("product") != "energosluzhba-stan2000":
+                        raise ValueError
+                    new_version = meta["version"]
+            except (zipfile.BadZipFile, KeyError, ValueError, AttributeError):
+                flash("Это не файл обновления ЭнергоСлужбы.", "danger")
+                return redirect(url_for("admin_update"))
+            (folder / "upload.tmp").write_bytes(data)
+            (folder / "upload.tmp").replace(folder / "pending.zip")
+            flash(f"Версия {new_version} принята. Установка началась.", "success")
+            return redirect(url_for("admin_update"))
+        read = lambda p: p.read_text(encoding="utf-8", errors="replace") if p.exists() else ""
+        return render_template("admin_update.html", protected=protected, ready=ready,
+                               version=read(root / "VERSION").strip(), status=read(folder / "status.txt"))
 
     @app.cli.command("reset-2fa")
     @__import__("click").argument("username")

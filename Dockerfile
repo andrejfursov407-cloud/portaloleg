@@ -15,6 +15,7 @@ COPY requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY app ./app
+COPY VERSION ./VERSION
 COPY entrypoint.sh ./entrypoint.sh
 RUN chmod 0755 ./entrypoint.sh \
     && useradd --create-home --uid 10001 appuser \

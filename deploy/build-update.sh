@@ -6,7 +6,7 @@ VERSION="$(cat "$ROOT/VERSION")"
 OUT="$(realpath -m "${1:-$ROOT/energosluzhba-update-v${VERSION}.sh}")"
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
 cd "$ROOT"
-zip -qr "$TMP/p.zip" . -x '.git/*' '.env' 'instance/*' 'backups/*' '.pytest_cache/*' '*__pycache__/*' '*.pyc' '*.sqlite3' 'energosluzhba-update-*'
+zip -qr "$TMP/p.zip" . -x '.git/*' '.env' 'instance/*' 'updates/*' 'backups/*' '.pytest_cache/*' '*__pycache__/*' '*.pyc' '*.sqlite3' 'energosluzhba-update-*'
 cat > "$OUT" <<'STUB'
 #!/usr/bin/env bash
 set -Eeuo pipefail

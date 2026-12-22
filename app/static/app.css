@@ -36,3 +36,10 @@ body.theme-uom .section-card{border-top:3px solid #287bb5}body.theme-cooling .se
 .topbar{height:calc(62px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top)}
 .menu-toggle{min-width:44px;min-height:44px}body:has(.sidebar.open){overflow:hidden}
 .sidebar.open{box-shadow:0 0 0 100vmax #0008}.table-wrap{overflow-x:auto}input,select,textarea{font-size:16px!important}}
+/* iPhone: содержимое не должно уходить под строку состояния */
+@media(max-width:900px){
+.login-decoration{box-sizing:border-box;min-height:calc(190px + env(safe-area-inset-top));padding-top:calc(25px + env(safe-area-inset-top))}
+.login-flashes{top:calc(env(safe-area-inset-top) + 100px)}
+}
+.login-flashes{margin-top:env(safe-area-inset-top)}
+@media(max-width:900px){.login-flashes{margin-top:0}}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block breadcrumb %}Обновление{% endblock %}
+{% block content %}<p><a class="btn" href="{{ url_for('admin_panel') }}">Настройки</a> <a class="btn" href="{{ url_for('admin_update') }}">Обновление</a></p>
+<section class="card admin-form"><h2>Обновление сайта</h2><p>Установленная версия: {{ version }}</p>
+{% if not ready %}<p>Служба обновления на сервере не включена. Один раз установите обновление через консоль.</p>
+{% elif not protected %}<p>Сначала настройте 2FA в разделе «Защита входа».</p>
+{% else %}<form method="post" enctype="multipart/form-data"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label>Файл обновления (.sh или .zip)<input type="file" name="package" accept=".sh,.zip" required></label>
+<label>Код 2FA<input name="code" required autocomplete="one-time-code"></label>
+<p>Загружайте только файлы из проверенного источника: обновление получает полный доступ к сайту и серверу.</p>
+<button class="btn btn-primary">Установить</button></form>{% endif %}
+{% if status %}<h3>Последняя установка</h3><pre style="white-space:pre-wrap">{{ status }}</pre><a href="{{ url_for('admin_update') }}">Проверить статус</a>{% endif %}
+</section>{% endblock %}

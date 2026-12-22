@@ -27,6 +27,7 @@ services:
       GUNICORN_THREADS: ${GUNICORN_THREADS:-4}
     volumes:
       - app_uploads:/app/instance/uploads
+      - ./updates:/app/updates
     depends_on:
       db:
         condition: service_healthy
